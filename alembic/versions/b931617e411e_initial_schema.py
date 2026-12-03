@@ -53,7 +53,7 @@ def upgrade() -> None:
             "stock >= 0",
             name="check_product_stock"
         ),
-        sa.CheckConstraint(
+        sa.UniqueConstraint(
             "name",
             name="uq_product_name"
         )
