@@ -48,6 +48,11 @@ class Product(Base):
         server_default=text("0")
     )
 
+    description: Mapped[str | None] = mapped_column(
+        String(500),
+        nullable=True
+    )
+
 if __name__ == "__main__":
     print(Product.__tablename__)
 
