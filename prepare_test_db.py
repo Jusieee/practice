@@ -5,7 +5,10 @@ from dotenv import load_dotenv
 from sqlalchemy import create_engine
 from sqlalchemy.engine import URL
 
-from pg_models import Base
+from pathlib import Path
+
+from alembic import command
+from alembic.config import Config
 
 
 load_dotenv()
@@ -26,14 +29,26 @@ database_url = URL.create(
 
 test_engine = create_engine(database_url)
 
-with test_engine.connect() as connection:
-    db_name = connection.exec_driver_sql(
-        "SELECT current_database()"
-    ).scalar_one()
+alembic_ini = Path(__file__).resolve().with_name("alembic.ini")
 
-if db_name != "online_shop_test":
-    raise RuntimeError("Подключение не к тестовой базе!")
+alembic_config = Config(str(alembic_ini))
 
-Base.metadata.create_all(test_engine)
+try:
+    with test_engine.begin() as connection:
+        db_name = connection.exec_driver_sql(
+            "SELECT current_database()"
+        ).scalar_one()
 
-test_engine.dispose()
+        if db_name != "online_shop_test":
+            raise RuntimeError("Подключение не к тестовой базе!")
+
+        print("Подключение к базе: ", db_name)
+
+        alembic_config.attributes["connection"] = connection
+
+        command.upgrade(alembic_config, "head")
+
+    print("Тестовая база успешно обновлена")
+
+finally:
+    test_engine.dispose()
