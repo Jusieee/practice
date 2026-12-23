@@ -26,12 +26,15 @@ def create_product(
     session: Session,
     name: str,
     price: Decimal,
-    stock: int
+    stock: int,
+    description: str | None = None
 ) -> Product:
     product = Product(
         name=name,
         price=price,
-        stock=stock)
+        stock=stock,
+        description=description
+    )
 
     session.add(product)
     session.flush()
