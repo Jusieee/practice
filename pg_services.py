@@ -12,14 +12,16 @@ def create_product_service(
     session: Session,
     name: str,
     price: Decimal,
-    stock: int
+    stock: int,
+    description: str | None = None
 ) -> Product:
     try:
         product = create_product(
             session,
             name=name,
             price=price,
-            stock=stock
+            stock=stock,
+            description=description
         )
 
         session.commit()
