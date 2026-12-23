@@ -49,7 +49,8 @@ def add_product(
             session=session,
             name=product_data.name,
             price=product_data.price,
-            stock=product_data.stock
+            stock=product_data.stock,
+            description=product_data.description
         )
 
         return product
